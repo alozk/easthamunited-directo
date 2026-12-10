@@ -7,10 +7,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: #0b1220; color: #f4efe4; min-height: 100vh; }
 main { max-width: 640px; margin: auto; padding: 18px 16px 30px; }
-.teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; margin: 14px 0 10px; }
+.teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: start; margin: 14px 0 10px; }
 .team { text-align: center; font-size: 1rem; font-weight: 700; text-transform: uppercase; }
 .team img { display: block; width: 58px; height: 58px; object-fit: contain; margin: 0 auto 7px; }
-.score { font-size: 3.3rem; font-weight: 800; letter-spacing: .05em; white-space: nowrap; }
+.score { font-size: 3.3rem; font-weight: 800; letter-spacing: .05em; white-space: nowrap; line-height: 58px; }
 .score .own { color: #f2c94c; }
 .dash { color: #f4efe4; opacity: .65; }
 .match-info { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; border-top: 1px solid #354258; border-bottom: 1px solid #354258; text-align: center; color: #d7d2c8; font-size: .79rem; line-height: 1.45; letter-spacing: .03em; padding: 8px 0; }
