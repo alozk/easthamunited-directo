@@ -21,12 +21,13 @@
     const leagueLogo = data.logo_liga ? `<img src="${data.logo_liga}" alt="MiniFútbol Valencia">` : "";
     const sponsorLogo = data.logo_patrocinador ? `<img src="${data.logo_patrocinador}" alt="MPL Mediterranean Clean">` : "";
     const timeLine = data.hora_fin ? `${data.hora_inicio || ""} a ${data.hora_fin}` : (data.hora_inicio || data.hora || "");
+    const pre = options.demo ? "" : preMatch(data);   // con cuenta atrás sobra «POR EMPEZAR · fecha hora»
     const header = `<div class="teams">`+
       `<div class="team">${data.local.escudo ? `<img src="${data.local.escudo}" alt="">` : ""}${esc(data.local.nombre)}</div>`+
       `<div class="score"><span class="${own===0?"own":""}">${score[0]}</span><span class="dash">–</span><span class="${own===1?"own":""}">${score[1]}</span></div>`+
       `<div class="team">${data.visitante.escudo ? `<img src="${data.visitante.escudo}" alt="">` : ""}${esc(data.visitante.nombre)}</div></div>`+
       `<div class="match-info"><div class="info-side">${leagueLogo}</div><div class="info-copy"><div>${esc(tournament)}</div><div>MiniFútbol Valencia${format}</div><div>${esc(data.fecha_larga || data.fecha || "")}</div><div>${esc(timeLine)}</div></div><div class="info-side">${sponsorLogo}</div></div>`+
-      `<div class="status ${data.estado === "primer_tiempo" || data.estado === "segundo_tiempo" ? "live" : ""}">${esc(statusText(data))}</div>`+
+      (pre || `<div class="status ${data.estado === "primer_tiempo" || data.estado === "segundo_tiempo" ? "live" : ""}">${esc(statusText(data))}</div>`)+
       `<div class="updated">${options.demo ? "Actualizado ahora" : updatedText(data.actualizado)}</div>`;
     const addedNow = (data.eventos || []).filter(event => !lastIds.has(event.id));
     const highlightIds = options.highlightIds || (lastIds.size ? new Set(addedNow.slice(0, 1).map(event => event.id)) : new Set());
@@ -55,6 +56,31 @@
       `<table><thead><tr><th></th><th>#</th><th class="n">Equipo</th><th>PJ</th><th>PTS</th><th></th></tr></thead><tbody>${rows}</tbody></table>`+
       `<div class="legend">${legend}</div></section>`;
   }
+  // Cuenta atrás hasta el saque (fecha/hora del feed = hora de Madrid) y aviso de calentamiento 30 min antes
+  // (decisión del usuario 2026-12-15). Solo con estado «por_empezar»; cuando arranca el partido manda el acta.
+  function kickoffMs(data){
+    const d = String(data.fecha || "").split("/"), t = String(data.hora || "").split(":");
+    if(d.length !== 3 || t.length < 2) return null;
+    const asUtc = Date.UTC(+d[2], +d[1] - 1, +d[0], +t[0], +t[1]);
+    if(isNaN(asUtc)) return null;
+    let offset = 60;   // CET; si el navegador sabe la zona, se usa la real (CEST en verano)
+    try {
+      const name = new Intl.DateTimeFormat("en", {timeZone: "Europe/Madrid", timeZoneName: "shortOffset"})
+        .formatToParts(new Date(asUtc - 3600000)).find(p => p.type === "timeZoneName").value;
+      const m = /GMT([+-]\d+)/.exec(name); if(m) offset = 60 * Number(m[1]);
+    } catch (e) {}
+    return asUtc - offset * 60000;
+  }
+  function preMatch(data){
+    if(data.estado !== "por_empezar") return "";
+    const kickoff = kickoffMs(data); if(kickoff == null) return "";
+    const left = kickoff - Date.now();
+    if(left <= 0) return `<div class="countdown"><div class="cd-msg">A punto de empezar</div></div>`;
+    const s = Math.floor(left / 1000), days = Math.floor(s / 86400), two = n => String(n).padStart(2, "0");
+    const clock = (days ? days + " d " : "") + `${two(Math.floor(s % 86400 / 3600))}:${two(Math.floor(s % 3600 / 60))}:${two(s % 60)}`;
+    const warm = left <= 30 * 60000 ? `<div class="cd-msg">Salen los jugadores a calentar</div>` : "";
+    return `<div class="countdown">${warm}<div class="cd-label">Empieza en</div><div class="cd-time">${clock}</div></div>`;
+  }
   let liveMode = false, lastFetchOk = null;
   // En directo el minuto corre en el navegador desde el inicio de la parte (misma regla que build_feed: −20 s de
   // retraso del acta; 2ª parte = 23 + minutos). En la demo se usa el minuto del snapshot.
@@ -80,6 +106,10 @@
     }
     fetchFeed(); setInterval(fetchFeed, 20000);
     setInterval(() => { if(current) render(current); }, 10000);   // reloj y «hace N s» sin pedir datos
+    setInterval(() => {   // cuenta atrás: solo se repinta su bloque, cada segundo
+      const node = document.querySelector(".countdown");
+      if(node && current) node.outerHTML = preMatch(current) || "<div></div>";
+    }, 1000);
   }
   function initDemo(snapshots){
     const index = document.getElementById("demo-index"), range = document.getElementById("demo-range"), speed = document.getElementById("demo-speed"), play = document.getElementById("demo-play");

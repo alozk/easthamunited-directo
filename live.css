@@ -20,6 +20,10 @@ main { max-width: 640px; margin: auto; padding: 18px 16px 30px; }
 .info-copy > div:first-child { color: #f2c94c; font-weight: 700; }
 .status { text-align: center; font-weight: 700; letter-spacing: .08em; font-size: .82rem; margin: 8px 0 4px; }
 .status.live:before { content: ""; display: inline-block; width: 9px; height: 9px; background: #ed4b4b; border-radius: 50%; margin-right: 7px; animation: pulse 1.4s infinite; }
+.countdown { text-align: center; margin: 12px 0 8px; }
+.cd-msg { display: inline-block; margin-bottom: 10px; padding: 6px 14px; border-radius: 999px; background: rgba(242, 201, 76, .14); outline: 1px solid rgba(242, 201, 76, .45); color: #f2c94c; font-weight: 700; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; animation: pulse 2s infinite; }
+.cd-label { color: #aab1bf; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; }
+.cd-time { font-size: 2.6rem; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: #f2c94c; line-height: 1.1; }
 .updated { text-align: center; color: #aab1bf; font-size: .76rem; margin-bottom: 10px; }
 .timeline { position: relative; margin: 0; padding: 0; list-style: none; }
 .timeline:before { content: ""; position: absolute; left: 45px; top: 8px; bottom: 8px; width: 2px; background: #354258; }
@@ -54,4 +58,4 @@ main { max-width: 640px; margin: auto; padding: 18px 16px 30px; }
 .demo-controls select { background: #1b2940; color: #f4efe4; border: 1px solid #53627a; border-radius: 5px; padding: 7px; }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (max-width: 390px) { main { padding-left: 12px; padding-right: 12px; } .team { font-size: .9rem; } .score { font-size: 3rem; } .match-info { grid-template-columns: 60px minmax(0, 1fr) 60px; } .info-side { min-height: 60px; } .info-side img { height: 56px; max-width: 60px; } }
-@media (prefers-reduced-motion: reduce) { .status.live:before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .status.live:before, .cd-msg { animation: none; } }
